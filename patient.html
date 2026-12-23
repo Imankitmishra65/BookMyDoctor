@@ -7,66 +7,83 @@
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
-        /* --- DASHBOARD STYLES --- */
-        .dashboard-container {
-            max-width: 800px; margin: 50px auto; padding: 20px;
-        }
-        .welcome-box {
-            background: linear-gradient(135deg, #2563eb, #1d4ed8);
-            color: white; padding: 30px; border-radius: 16px; margin-bottom: 30px;
-            display: flex; justify-content: space-between; align-items: center;
-            box-shadow: 0 10px 25px rgba(37, 99, 235, 0.2);
-        }
-        .booking-card {
-            background: white; padding: 20px; border-radius: 12px;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.05); margin-bottom: 15px;
-            display: flex; justify-content: space-between; align-items: center;
-            border-left: 5px solid #10b981; transition: transform 0.2s;
-        }
-        .booking-card:hover { transform: translateY(-2px); }
-        
-        .btn-logout {
-            background: rgba(255,255,255,0.2); color: white; border: none; padding: 10px 20px;
-            border-radius: 8px; cursor: pointer; backdrop-filter: blur(5px);
-            font-weight: 600; transition: background 0.3s;
-        }
-        .btn-logout:hover { background: rgba(255,255,255,0.3); }
+        body { background-color: #f3f4f6; margin: 0; font-family: sans-serif; }
 
-        /* --- NEW: STYLISH BACK TO HOME BUTTON --- */
-        .btn-home {
+        /* Navbar */
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 30px;
             background-color: white;
-            color: #2563eb;
-            border: 1px solid #e5e7eb;
-            padding: 10px 20px;
-            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+        .btn-home {
             text-decoration: none;
+            color: #2563eb;
             font-weight: 600;
+            border: 1px solid #e5e7eb;
+            padding: 8px 16px;
+            border-radius: 8px;
             display: flex;
             align-items: center;
             gap: 8px;
-            transition: all 0.2s ease;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            background: white;
+            transition: all 0.2s;
         }
-        .btn-home:hover {
-            background-color: #eff6ff;
-            border-color: #2563eb;
-            transform: translateY(-1px);
+        .btn-home:hover { background-color: #eff6ff; border-color: #2563eb; }
+
+        /* Dashboard Layout */
+        .dashboard-container { max-width: 800px; margin: 40px auto; padding: 20px; }
+        .welcome-box {
+            background: linear-gradient(135deg, #2563eb, #1d4ed8);
+            color: white;
+            padding: 30px;
+            border-radius: 16px;
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 10px 25px rgba(37, 99, 235, 0.2);
+        }
+        .btn-logout {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        .btn-logout:hover { background: rgba(255, 255, 255, 0.3); }
+
+        /* Booking Cards */
+        .booking-card {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-left: 5px solid #10b981;
         }
     </style>
 </head>
-<body style="background-color: #f3f4f6;">
+<body>
 
+    <!-- Navbar -->
     <nav class="navbar">
-        <div class="logo">
-            <a href="index.html" style="text-decoration:none; color:inherit;">
-                <i class="fa-solid fa-user-doctor"></i> BookMyDoctor
-            </a>
-        </div>
+        <a href="index.html" style="text-decoration:none; color:#111827; font-size: 1.2rem; font-weight: bold;">
+            <i class="fa-solid fa-user-doctor" style="color: #2563eb;"></i> BookMyDoctor
+        </a>
         <a href="index.html" class="btn-home">
             <i class="fa-solid fa-arrow-left"></i> Back to Home
         </a>
     </nav>
 
+    <!-- Main Dashboard -->
     <div class="dashboard-container">
         <div class="welcome-box">
             <div>
@@ -82,41 +99,36 @@
             Appointment History
         </h3>
         <div id="bookingList">
-            <div style="text-align: center; margin-top: 50px;">
-                <i class="fa-solid fa-circle-notch fa-spin fa-2x" style="color: #2563eb;"></i>
-                <p style="color: #6b7280; margin-top: 10px;">Loading your history...</p>
-            </div>
+            <p style="text-align: center; color: #6b7280;">Loading your history...</p>
         </div>
     </div>
 
     <script>
+        // Use 'http://localhost:5000' for local testing
         const API_URL = 'https://bookmydoctor-dot4.onrender.com';
         const user = localStorage.getItem('userName');
 
-        if(!user) {
-            window.location.href = 'index.html'; 
+        // Redirect if not logged in
+        if (!user) {
+            window.location.href = 'index.html?action=login';
         } else {
             document.getElementById('userName').innerText = user;
             loadHistory();
         }
 
+        // Fetch Patient Bookings
         async function loadHistory() {
             try {
-                // Fetch bookings
-                const res = await fetch(`${API_URL}/api/my-bookings?name=${user}`);
-                
-                // ✅ SAFETY CHECK: If server sends HTML error (404/500), stop here
-                if (!res.ok) throw new Error("Server API not found");
+                const res = await fetch(`${API_URL}/api/my-bookings?name=${encodeURIComponent(user)}`);
+                if (!res.ok) throw new Error(`Server Error: ${res.status}`);
 
                 const bookings = await res.json();
-                
                 const list = document.getElementById('bookingList');
                 list.innerHTML = '';
 
-                if(bookings.length === 0) {
+                if (bookings.length === 0) {
                     list.innerHTML = `
                         <div style="text-align:center; padding: 40px; color: #6b7280;">
-                            <i class="fa-regular fa-calendar-xmark fa-3x" style="margin-bottom:15px; opacity:0.5;"></i>
                             <p>No appointments found.</p>
                             <a href="index.html" style="color: #2563eb; font-weight:600;">Book your first visit</a>
                         </div>`;
@@ -127,34 +139,30 @@
                     list.innerHTML += `
                         <div class="booking-card">
                             <div>
-                                <h3 style="margin:0; color:#1f2937; font-size: 1.1rem;">${b.doctor}</h3>
-                                <p style="margin:5px 0; color:#6b7280; font-size:0.9rem;">
-                                    <i class="fa-regular fa-calendar" style="margin-right: 5px;"></i> ${b.date}
+                                <h3 style="margin:0; color:#1f2937;">${b.doctor}</h3>
+                                <p style="margin:5px 0 0 0; color:#6b7280; font-size:0.9rem;">
+                                    <i class="fa-regular fa-calendar"></i> ${b.date}
                                 </p>
                             </div>
-                            <span style="background:#d1fae5; color:#065f46; padding:6px 14px; border-radius:20px; font-size:0.8rem; font-weight:bold; display: flex; align-items: center; gap: 5px;">
-                                <i class="fa-solid fa-check"></i> Confirmed
+                            <span style="background:#d1fae5; color:#065f46; padding:6px 14px; border-radius:20px; font-size:0.8rem; font-weight:bold;">
+                                Confirmed
                             </span>
-                        </div>
-                    `;
+                        </div>`;
                 });
-            } catch(err) {
+            } catch (err) {
                 console.error(err);
                 document.getElementById('bookingList').innerHTML = `
-                    <div style="text-align:center; color:#ef4444; padding: 20px;">
-                        <i class="fa-solid fa-triangle-exclamation fa-2x"></i>
-                        <p style="margin-top:10px;"><b>Failed to load history.</b><br>Is the server updated?</p>
-                    </div>`;
+                    <p style="text-align:center; color:#ef4444;">Failed to load history. (${err.message})</p>`;
             }
         }
 
+        // Logout & Trigger Login Modal on Home Page
         function logout() {
-            if(confirm("Are you sure you want to logout?")) {
+            if (confirm("Are you sure you want to logout?")) {
                 localStorage.removeItem('userName');
-                window.location.href = 'index.html';
+                window.location.href = 'index.html?action=login';
             }
         }
     </script>
 </body>
 </html>
-
